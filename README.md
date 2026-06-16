@@ -1,68 +1,103 @@
-# Software Requirements Engineering Learning Platform
+# 📘 Software Requirements Engineering Learning Platform
 
-A Next.js-based educational platform designed to help users practice requirements engineering skills through interactive labs. The platform features guided exercises on user stories, use cases, and other requirements engineering concepts.
+A modern Next.js-based educational platform designed to help students master **Software Requirements Engineering (SRE)** through interactive labs, adaptive assessments, and AI-powered learning support.
 
-## Project Overview
+The platform combines structured learning, real-world scenarios, and intelligent feedback systems to simulate practical software engineering workflows.
+
+---
+
+## 🚀 Key Improvements & Features
+
+### 1. 🎨 Modern UI/UX Overhaul
+- Fully redesigned interface with a clean and modern layout
+- Improved navigation across labs and topics
+- Better responsiveness across all devices
+- Enhanced user experience and consistency across components
+
+<img width="1206" height="441" alt="Screenshot 2026-06-16 at 4 05 07 pm" src="https://github.com/user-attachments/assets/8a4ff6d0-f78a-44b8-aa17-b334aec7921f" />
+
+---
+
+### 2. 🧠 Adaptive Assessment System
+A complete assessment engine with intelligent learning progression:
+
+- Dynamic quizzes (5, 10, or 15 questions)
+- Difficulty increases based on user performance
+- Real-time feedback per question
+- Detailed performance reports:
+  - Topic understanding
+  - Strengths and weaknesses
+  - Progress tracking
+
+---
+
+### 3. 🤖 Simple AI Chatbot Integration
+A built-in assistant that supports learning across the platform:
+
+- Helps users navigate the system
+- Explains complex requirements engineering concepts
+- Provides learning resources
+- Offers instant guidance across labs
+
+<img width="1207" height="442" alt="Screenshot 2026-06-16 at 4 05 37 pm" src="https://github.com/user-attachments/assets/5c04594e-51bb-46cc-881f-e7e3c6f5ca6f" />
+
+
+---
+
+## 📌 Project Overview
 
 This platform provides:
 
-- Interactive labs with structured learning paths
-- Different software development areas (requirements engineering, coding maintainers)
-- Various topics per area (user stories, requirements engineering, etc.)
-- Role-based exercises (tutor, student, professional)
-- Configurable case studies with dedicated prompts
-- URL-based filtering with query parameters
-- Points-based feedback system
-- Hint systems with progressive assistance
-- Downloadable lab sheets for offline use
+- Interactive lab-based exercises
+- Structured learning paths
+- Role-based learning modes (Tutor, Student, Professional)
+- Case-study-driven scenarios
+- AI-assisted learning support
+- Performance-based feedback system
+- URL-based filtering and navigation
+- Downloadable lab sheets
 
-## Getting Started
+---
+
+## 🛠️ Getting Started
 
 ### Prerequisites
-
 - Node.js 18+
 - npm or yarn
 
-### Installation
+---
 
-1. Clone the repository
+### Installation
 
 ```bash
 git clone https://github.com/yourusername/sse-site.git
 cd sse-site
-```
-
-2. Install dependencies
-
-```bash
 npm install
-# or
-yarn install
 ```
 
-3. Start the development server
+### Run Development Server
 
 ```bash
-npm run dev
-# or
-yarn dev
+npm run dev 
+```
+###### Should See The Following Port 
+```bash
+http://localhost:3000
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser
-
-## Project Structure
-
+### 📁 Project Structure
 ```
 /
-├── app/             # Next.js application routes and components
+├── app/              # Next.js routes
 ├── components/      # Reusable UI components
-├── data/            # Lab content and configuration
-│   ├── index.ts     # Main data structure for labs
-│   └── lab-sheets/  # Downloadable HTML lab sheets
+├── data/            # Lab definitions & config
+│   ├── index.ts
+│   └── lab-sheets/
 ├── lib/             # Utility functions
 ├── public/          # Static assets
-│   └── files/       # Public files like downloadable resources
-└── styles/          # CSS and styling
+│   └── files/
+├── styles/          # Global styles
+└── README.md
 ```
 
 ## Creating a New Lab
@@ -134,104 +169,17 @@ export const LABS: LabCategory[] = [
 ];
 ```
 
-5. (Optional) Create and add a downloadable HTML lab sheet in the public/files/lab-sheets directory.
+### 🏁 Summary
+This platform enhances software requirements engineering learning through:
 
-## Case Study Configuration
+* Interactive labs
+* Adaptive assessments
+* AI-powered chatbot support
+* Modern UI/UX design
 
-Case studies provide context for labs and supply prompts for the second step of each lab:
+---------
 
-1. Create case studies with unique IDs, display names, descriptions, and detailed prompts
-2. The prompt in a case study is used for the second step of any lab
-3. Lab steps with index 1 (the second step) should typically have their prompt set to null
-4. Assign case studies to lab categories (area/topic combinations)
+**Mohammed Zuoriki**  
+Cybersecurity Student | Aspiring Cloud Security Engineer | Self-Driven Technologist
 
-For example:
-
-```typescript
-// Define case studies
-const resetPasswordCaseStudy: CaseStudy = {
-  id: "reset-password",
-  name: "Reset Password",
-  description: "A system to reset a user's password.",
-  prompt: `
-    1. User clicks reset password
-    2. System sends them the link
-    3. User enters new password
-    4. System updates the account
-  `,
-};
-
-// Assign to a lab category
-{
-  area: "requirements engineering",
-  topic: "use_cases",
-  persona: "tutor",
-  labs: [my_tutor_lab],
-  caseStudies: [resetPasswordCaseStudy]
-}
-```
-
-## Query Parameter Filtering
-
-The platform supports URL-based filtering with query parameters:
-
-- `?area=requirements%20engineering` - Filter by area
-- `?topic=User%20Stories%20And%20Acceptance%20Criteria` - Filter by topic
-- `?persona=tutor` - Filter by persona
-- `?caseStudy=reset-password` - Filter by case study ID
-
-You can combine parameters to create direct links to specific labs:
-
-```
-/labs?area=requirements%20engineering&topic=Use%20Cases&persona=tutor&caseStudy=reset-password
-```
-
-## Development Workflow
-
-### Git Best Practices
-
-1. Create a new branch for each feature or fix:
-
-```bash
-git checkout -b feature/your-feature-name
-# or
-git checkout -b fix/issue-you-are-fixing
-```
-
-2. Make your changes and commit with descriptive messages:
-
-```bash
-git add .
-git commit -m "feat: add new user story lab for professionals"
-```
-
-3. Push your branch and create a pull request:
-
-```bash
-git push origin feature/your-feature-name
-```
-
-4. In your GitHub repository, create a pull request with:
-
-   - Clear title describing the change
-   - Description of what was changed and why
-   - Any testing performed
-   - Reference to related issues (if applicable)
-
-5. After review and approval, merge your PR into the main branch
-
-### Code Style
-
-- Follow existing patterns and conventions in the codebase
-- Keep lab content structured and consistent with existing examples
-- Use TypeScript types for all new code
-
-## Deployment
-
-The application can be deployed to Vercel:
-
-```bash
-npm run build
-# or
-vercel
-```
+LinkedIn: https://www.linkedin.com/in/mohammed-zuoriki-856133250/
