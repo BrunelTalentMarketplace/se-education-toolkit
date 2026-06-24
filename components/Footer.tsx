@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Github, Mail, Twitter, ExternalLink } from "lucide-react";
+import { Github, ExternalLink } from "lucide-react";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -11,24 +11,13 @@ const Footer = () => {
     { name: "Home", href: "/" },
     { name: "About", href: "/about" },
     { name: "Labs", href: "/labs" },
-    { name: "Contact", href: "/contact" },
   ];
 
   const socialLinks = [
     {
       name: "GitHub",
-      href: "https://github.com",
+      href: "https://github.com/BrunelTalentMarketplace",
       icon: <Github size={18} />,
-    },
-    {
-      name: "Twitter",
-      href: "https://twitter.com",
-      icon: <Twitter size={18} />,
-    },
-    {
-      name: "Email",
-      href: "mailto:info@se-toolkit.com",
-      icon: <Mail size={18} />,
     },
   ];
 
@@ -118,20 +107,6 @@ const Footer = () => {
           <p className="text-xs text-gray-500 text-center md:text-left">
             © {currentYear} SE Toolkit. All rights reserved.
           </p>
-          <div className="flex gap-4 mt-4 md:mt-0">
-            <Link
-              href="/privacy"
-              className="text-xs text-gray-500 hover:text-blue-500"
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              href="/terms"
-              className="text-xs text-gray-500 hover:text-blue-500"
-            >
-              Terms of Service
-            </Link>
-          </div>
         </motion.div>
       </div>
     </footer>
