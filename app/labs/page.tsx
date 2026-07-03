@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, Suspense } from "react";
 import { motion, useInView } from "framer-motion";
 import { Filter, Download, Search, RotateCcw } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -21,7 +21,7 @@ const findMatchingOption = (options: string[], urlValue: string): string => {
   );
 };
 
-const LabsPage = () => {
+const LabsPageContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const ref = useRef(null);
@@ -205,8 +205,9 @@ const LabsPage = () => {
             AI-Powered Labs
           </h1>
           <p className="text-sm sm:text-base text-gray-600 mt-3 sm:mt-4 max-w-2xl mx-auto px-2">
-            Select your area, topic, and persona to load a lab. Then choose a
-            problem and user story to provide context for Part 2.
+            Each lab is a two-prompt conversation: send <strong>Prompt 1</strong> to
+            set up the game, then choose a problem and user story and send{" "}
+            <strong>Prompt 2</strong> to seed it and start playing.
           </p>
         </motion.div>
 {(filters.area ||
@@ -330,7 +331,7 @@ const LabsPage = () => {
                   step={step}
                   index={i}
                   copyToClipboard={copyToClipboard}
-                  caseStudy={step.type === "interaction" ? selectedHierarchicalData : null}
+                  caseStudy={selectedHierarchicalData}
                   isSecondStep={step.type === "interaction"}
                   hierarchy={topicHierarchy}
                   personaIntro={personaIntro}
@@ -341,6 +342,22 @@ const LabsPage = () => {
         )}
       </div>
     </main>
+  );
+};
+
+const LabsPage = () => {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50/50">
+        <div className="text-center space-y-4">
+          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <h3 className="text-lg font-semibold text-gray-700">Loading AI Labs...</h3>
+          <p className="text-sm text-gray-500">Preparing interactive software engineering scenarios</p>
+        </div>
+      </div>
+    }>
+      <LabsPageContent />
+    </Suspense>
   );
 };
 

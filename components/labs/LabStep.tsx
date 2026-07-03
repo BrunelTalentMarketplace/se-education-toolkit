@@ -17,6 +17,34 @@ interface LabStepProps {
   personaIntro?: string;
 }
 
+const formatCaseStudyContext = (
+  caseStudy: {
+    problem: Problem;
+    userStory: UserStoryExample | null;
+    acceptanceCriteria: AcceptanceCriteria[];
+  },
+  showUserStory: boolean,
+  showAC: boolean,
+  userStoryLabel: string,
+  acLabel: string
+): string => {
+  const { problem, userStory, acceptanceCriteria } = caseStudy;
+  const lines = [
+    `Problem Statement: ${problem.statement}`,
+    ...(problem.description ? [`Description: ${problem.description}`] : []),
+    ...(problem.context ? [`Context: ${problem.context}`] : []),
+    ...(problem.note ? [`Note: ${problem.note}`] : []),
+    ...(problem.personas && problem.personas.length > 0
+      ? [`Personas:\n${problem.personas.map((p, i) => `${i + 1}. ${p.name} (${p.role}): ${p.description}`).join("\n")}`]
+      : []),
+    ...(userStory && showUserStory ? [`Selected ${userStoryLabel}: ${userStory.statement}`] : []),
+    ...(acceptanceCriteria && acceptanceCriteria.length > 0 && showAC
+      ? [`Selected ${acLabel}:\n${acceptanceCriteria.map((ac, i) => `${i + 1}. ${ac.criteria}`).join("\n")}`]
+      : []),
+  ];
+  return lines.join("\n\n");
+};
+
 const LabStep: React.FC<LabStepProps> = ({
   step,
   copyToClipboard,
@@ -33,6 +61,11 @@ const LabStep: React.FC<LabStepProps> = ({
   const [copied, setCopied] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
+  // Kickoff line appended to Prompt 2 (the game seed) so the AI starts the
+  // exercise as soon as the student pastes it as their second message.
+  const gameSeedKickoff =
+    "That is the complete scenario for this game. Please begin now.";
+
   const handleCopy = (text: string) => {
     copyToClipboard(text);
     setCopied(true);
@@ -46,9 +79,32 @@ const LabStep: React.FC<LabStepProps> = ({
   };
 
   const getPrompt = () => {
-    return step.prompt
-      ?.replace("{{PERSONA_INTRO}}", personaIntro ?? "")
-      ?.replace("{{CASE_STUDY_DATA}}", "") ?? null;
+    if (!step.prompt) return null;
+    
+    let processedPrompt = step.prompt.replace("{{PERSONA_INTRO}}", personaIntro ?? "");
+    
+    if (processedPrompt.includes("{{CASE_STUDY_DATA}}")) {
+      if (caseStudy) {
+        const formattedContext = formatCaseStudyContext(
+          caseStudy,
+          showUserStory,
+          showAC,
+          userStoryLabel,
+          acLabel
+        );
+        processedPrompt = processedPrompt.replace(
+          "{{CASE_STUDY_DATA}}", 
+          `\n\n--- SELECTED CONTEXT ---\n${formattedContext}\n-------------------------\n`
+        );
+      } else {
+        processedPrompt = processedPrompt.replace(
+          "{{CASE_STUDY_DATA}}",
+          `\n\n[Note: Case study context is not yet selected. Select a problem and/or user story above to automatically populate this prompt with context, or copy and paste it later.]\n`
+        );
+      }
+    }
+    
+    return processedPrompt;
   };
 
   const prompt = getPrompt();
@@ -114,9 +170,14 @@ const LabStep: React.FC<LabStepProps> = ({
       {prompt && (
         <div className="mb-3 sm:mb-4">
           <div className="flex justify-between items-center mb-1 sm:mb-2">
-            <h4 className="font-medium text-gray-700 text-sm sm:text-base">
-              {isSecondStep && caseStudy ? `${userStoryLabel} Teacher Prompt` : "Prompt"}
-            </h4>
+            <div className="flex items-center gap-2">
+              <h4 className="font-medium text-gray-700 text-sm sm:text-base">
+                Prompt 1 · Set up the game
+              </h4>
+              <span className="bg-blue-100 text-blue-800 text-[10px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                Send this first
+              </span>
+            </div>
             <button
               onClick={() => handleCopy(prompt)}
               className="flex items-center gap-1 text-xs sm:text-sm transition-colors text-blue-500 hover:text-blue-600"
@@ -139,6 +200,10 @@ const LabStep: React.FC<LabStepProps> = ({
           <div className="bg-gray-50 p-2 sm:p-3 rounded-md text-xs sm:text-sm text-gray-700 whitespace-pre-line overflow-auto max-h-48 sm:max-h-64">
             {prompt}
           </div>
+          <p className="mt-1.5 text-[11px] sm:text-xs text-gray-500">
+            Paste this into a fresh AI chat. The AI will welcome you, explain the
+            rules, and then wait — send Prompt 2 below to start playing.
+          </p>
         </div>
       )}
 
@@ -156,25 +221,30 @@ const LabStep: React.FC<LabStepProps> = ({
 
       {isSecondStep && caseStudy && (
         <div className="mt-3 sm:mt-4 bg-blue-50 rounded-md overflow-hidden">
-          <div className="flex justify-between items-center px-2 sm:px-3 pt-2 sm:pt-3 mb-2">
-            <h4 className="font-medium text-gray-700 text-sm sm:text-base">Selected Context</h4>
+          <div className="flex justify-between items-start px-2 sm:px-3 pt-2 sm:pt-3 mb-2 gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <h4 className="font-medium text-gray-700 text-sm sm:text-base">
+                  Prompt 2 · Start the game
+                </h4>
+                <span className="bg-green-100 text-green-800 text-[10px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                  <Check size={10} /> Seed ready
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] sm:text-xs text-gray-500">
+                Paste this as your next message in the same chat to begin.
+              </p>
+            </div>
             <button
               onClick={() => {
-                const { problem, userStory, acceptanceCriteria } = caseStudy;
-                const lines = [
-                  `Problem Statement: ${problem.statement}`,
-                  ...(problem.description ? [`Description: ${problem.description}`] : []),
-                  ...(problem.context ? [`Context: ${problem.context}`] : []),
-                  ...(problem.note ? [`Note: ${problem.note}`] : []),
-                  ...(problem.personas.length > 0
-                    ? [`Personas:\n${problem.personas.map((p, i) => `${i + 1}. ${p.name} (${p.role}): ${p.description}`).join("\n")}`]
-                    : []),
-                  ...(userStory && showUserStory ? [`Selected ${userStoryLabel}: ${userStory.statement}`] : []),
-                  ...(acceptanceCriteria.length > 0 && showAC
-                    ? [`Selected ${acLabel}:\n${acceptanceCriteria.map((ac, i) => `${i + 1}. ${ac.criteria}`).join("\n")}`]
-                    : []),
-                ];
-                handleCopySummary(lines.join("\n\n"));
+                const formattedContext = formatCaseStudyContext(
+                  caseStudy,
+                  showUserStory,
+                  showAC,
+                  userStoryLabel,
+                  acLabel
+                );
+                handleCopySummary(`${formattedContext}\n\n${gameSeedKickoff}`);
               }}
               className="flex items-center gap-1 text-xs sm:text-sm transition-colors text-blue-500 hover:text-blue-600"
             >
@@ -246,6 +316,9 @@ const LabStep: React.FC<LabStepProps> = ({
                 </ul>
               </div>
             )}
+            <p className="text-xs sm:text-sm text-blue-800 italic border-t border-blue-100 pt-2">
+              {gameSeedKickoff}
+            </p>
           </div>
         </div>
       )}

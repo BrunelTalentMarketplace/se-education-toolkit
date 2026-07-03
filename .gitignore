@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# git
+.gitignore
+.env.local
+.env.development
+
+# claude code (local agent memory / settings — never commit)
+.claude/
+CLAUDE.local.md
+
